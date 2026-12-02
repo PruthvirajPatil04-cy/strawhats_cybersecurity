@@ -1,93 +1,160 @@
 import Link from "next/link";
+import {
+  ArrowRight,
+  CheckCircle2,
+  FileText,
+  Lock,
+  MessageSquare,
+  RefreshCw,
+  Send,
+  ShieldCheck,
+} from "lucide-react";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { CyberReveal } from "@/components/cyber/CyberReveal";
+
+const PHASES = [
+  {
+    phase: "PHASE 01",
+    badge: "Auth · 10 sec",
+    title: "Log in with OAuth",
+    icon: Lock,
+    description:
+      "Sign in using your verified Google, GitHub, or Facebook account. This provisions your isolated business workspace—no extra passwords to remember.",
+  },
+  {
+    phase: "PHASE 02",
+    badge: "Status: New",
+    title: "Send a test request",
+    icon: Send,
+    description:
+      "Provide your business name, website URL, target flow (UPI checkout, booking form, enquiry, or security check), WhatsApp contact, and owner permission sign-off.",
+  },
+  {
+    phase: "PHASE 03",
+    badge: "Status: In review",
+    title: "Scope confirmation",
+    icon: ShieldCheck,
+    description:
+      "Our team verifies your permission confirmation, checks your target scope inside the admin console, and aligns with you before touching any flow.",
+  },
+  {
+    phase: "PHASE 04",
+    badge: "Status: Testing",
+    title: "Real-time portal chat",
+    icon: MessageSquare,
+    description:
+      "Share temporary staging credentials or ask questions directly inside live chat while we test across real mobile devices and browsers.",
+  },
+  {
+    phase: "PHASE 05",
+    badge: "Status: Report ready",
+    title: "Receive plain-English report",
+    icon: FileText,
+    description:
+      "Download your severity-ranked PDF report and annotated screenshots directly from your private request timeline.",
+  },
+  {
+    phase: "PHASE 06",
+    badge: "Status: Fixing → Done",
+    title: "Fix support & re-test",
+    icon: RefreshCw,
+    description:
+      "Hand the findings to your developer, tell us in chat once fixes deploy, and we re-verify every broken path before marking the audit Done.",
+  },
+];
+
+const PORTAL_GUARANTEES = [
+  "Live status timeline from New through Done",
+  "Row-level database isolation per business account",
+  "Signed URL downloads for private PDF reports & screenshots",
+  "Pre-request 'Talk to us' chat if you have questions first",
+];
 
 export default function HowItWorksPage() {
   return (
     <div className="min-h-full flex flex-col">
       <SiteHeader />
 
-      <main className="wrap w-full py-10 pb-16">
-        <div className="max-w-[44em] mb-10">
-          <p className="text-[13.5px] font-semibold uppercase tracking-[0.06em] text-[var(--accent)] mb-2">
-            How it works
-          </p>
-          <h1 className="text-[clamp(32px,4.5vw,48px)] font-extrabold tracking-[-0.03em] mb-4">
-            Six clear steps from request to verified fix
-          </h1>
-          <p className="text-[var(--muted)] text-[18px] m-0">
-            You stay in control at every stage, and nothing is ever tested without your
-            written permission.
-          </p>
+      <section className="cyber-grid-bg border-b border-[var(--line)]">
+        <div className="wrap w-full py-12 md:py-14">
+          <div className="max-w-[46em]">
+            <div className="inline-flex items-center gap-2 font-mono-tech text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--accent)] mb-2.5">
+              <span className="cyber-beacon bg-[var(--accent)] text-[var(--accent)]" />
+              <span>Operational workflow // 6 phases</span>
+            </div>
+            <h1 className="text-[clamp(32px,4.5vw,48px)] font-extrabold tracking-[-0.03em] mb-4">
+              Six clear steps from request to verified fix
+            </h1>
+            <p className="text-[var(--muted)] text-[18px] m-0">
+              Every engagement follows a predictable, auditable pipeline—nothing is
+              ever tested without your written owner authorization.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <main className="wrap w-full py-12 pb-16 space-y-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {PHASES.map((step, idx) => {
+            const Icon = step.icon;
+            return (
+              <CyberReveal key={step.phase} delayMs={idx * 70}>
+                <article className="cyber-card p-6 h-full flex flex-col">
+                  <div className="flex items-center justify-between gap-2 mb-4">
+                    <span className="font-mono-tech text-[11.5px] font-bold px-2.5 py-0.5 rounded bg-[var(--accent)]/10 text-[var(--accent)]">
+                      {step.phase}
+                    </span>
+                    <div className="p-2 rounded-lg border border-[var(--line)] bg-[var(--bg)] text-[var(--ink)]">
+                      <Icon className="w-4 h-4" />
+                    </div>
+                  </div>
+                  <h2 className="text-[20px] font-bold mb-2">{step.title}</h2>
+                  <p className="text-[var(--muted)] text-[15px] mb-4 flex-1">
+                    {step.description}
+                  </p>
+                  <div className="pt-3 border-t border-[var(--line)] font-mono-tech text-[11.5px] text-[var(--muted)]">
+                    {step.badge}
+                  </div>
+                </article>
+              </CyberReveal>
+            );
+          })}
         </div>
 
-        <ol className="steps-list grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-14">
-          <li className="card p-6">
-            <h2 className="text-[20px] font-bold mb-2">1. Log in</h2>
-            <p className="text-[var(--muted)] text-[15.5px] m-0">
-              Sign in with your Google, GitHub, or Facebook account. Takes 10 seconds
-              and creates your private business workspace.
+        <CyberReveal>
+          <section className="cyber-card p-7 sm:p-9">
+            <p className="font-mono-tech text-[12px] uppercase tracking-[0.06em] text-[var(--accent)] mb-2">
+              Portal architecture
             </p>
-          </li>
-          <li className="card p-6">
-            <h2 className="text-[20px] font-bold mb-2">2. Send a request</h2>
-            <p className="text-[var(--muted)] text-[15.5px] m-0">
-              Share your business name, website URL, what flow matters most (UPI
-              checkout, booking form, enquiry, or security check), and confirm owner
-              permission.
+            <h2 className="text-[26px] font-bold tracking-[-0.02em] mb-3">
+              Why testing work happens inside the logged-in portal
+            </h2>
+            <p className="text-[var(--muted)] mb-5 max-w-[46em]">
+              Public marketing pages only introduce how we work. Real audits involve
+              sensitive business details—target URLs, test notes, screenshots, security
+              findings, and owner permission records—so everything lives inside your
+              authenticated portal.
             </p>
-          </li>
-          <li className="card p-6">
-            <h2 className="text-[20px] font-bold mb-2">3. We confirm</h2>
-            <p className="text-[var(--muted)] text-[15.5px] m-0">
-              We review your request, check scope, and confirm the test plan with you
-              before testing begins.
-            </p>
-          </li>
-          <li className="card p-6">
-            <h2 className="text-[20px] font-bold mb-2">4. We chat</h2>
-            <p className="text-[var(--muted)] text-[15.5px] m-0">
-              Ask questions, share screenshots, or coordinate test accounts directly in
-              real-time chat inside the portal.
-            </p>
-          </li>
-          <li className="card p-6">
-            <h2 className="text-[20px] font-bold mb-2">5. You get a report</h2>
-            <p className="text-[var(--muted)] text-[15.5px] m-0">
-              Download your plain-language PDF report and screenshots right from your
-              request page — written clearly so your developer can act fast.
-            </p>
-          </li>
-          <li className="card p-6">
-            <h2 className="text-[20px] font-bold mb-2">6. We help fix and re-test</h2>
-            <p className="text-[var(--muted)] text-[15.5px] m-0">
-              Once your team applies the fixes, tell us in chat. We re-test the flow
-              and mark the request Done when everything passes.
-            </p>
-          </li>
-        </ol>
 
-        <section className="card p-7 sm:p-9 mb-10">
-          <h2 className="text-[26px] font-bold tracking-[-0.02em] mb-3">
-            Why we use a logged-in portal
-          </h2>
-          <p className="text-[var(--muted)] mb-4">
-            Public pages only explain who we are and how we work. Real testing involves
-            sensitive details — your website flows, screenshots, bug reports, and
-            owner permission records — so all real work happens inside your private
-            client portal.
-          </p>
-          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 pl-5 m-0 text-[15.5px] text-[var(--muted)]">
-            <li>Live status tracking from New to Done</li>
-            <li>Private real-time chat with our testers</li>
-            <li>Secure screenshot uploads and PDF report downloads</li>
-            <li>General &ldquo;Talk to us&rdquo; chat even before your first request</li>
-          </ul>
-        </section>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {PORTAL_GUARANTEES.map((item) => (
+                <div
+                  key={item}
+                  className="p-3.5 rounded-lg bg-[var(--bg)]/70 border border-[var(--line)] flex items-center gap-2.5 text-[15px]"
+                >
+                  <CheckCircle2 className="w-4 h-4 text-[var(--pass)] flex-none" />
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        </CyberReveal>
 
         <div className="flex flex-wrap gap-3">
           <Link href="/login" className="btn">
-            Log in to request a test
+            <span>Log in to request a test</span>
+            <ArrowRight className="w-4 h-4" />
           </Link>
           <Link href="/services" className="btn-alt">
             View services &amp; pricing

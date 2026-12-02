@@ -180,3 +180,250 @@ button:focus-visible {
   font-size: 15px;
   margin-bottom: 12px;
 }
+
+/* ============================================================================
+   CYBER SECURITY ANIMATION & SURFACE SYSTEM
+   ============================================================================ */
+
+.font-mono-tech {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.cyber-grid-bg {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--line) 48%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--line) 48%, transparent) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.cyber-card {
+  position: relative;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.cyber-card::before,
+.cyber-card::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.cyber-card::before {
+  top: -1.5px;
+  left: -1.5px;
+  border-top: 2px solid var(--accent);
+  border-left: 2px solid var(--accent);
+  border-top-left-radius: 12px;
+  transform: translate(3px, 3px);
+}
+
+.cyber-card::after {
+  bottom: -1.5px;
+  right: -1.5px;
+  border-bottom: 2px solid var(--accent);
+  border-right: 2px solid var(--accent);
+  border-bottom-right-radius: 12px;
+  transform: translate(-3px, -3px);
+}
+
+.cyber-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  box-shadow: 0 14px 32px -18px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.cyber-card:hover::before,
+.cyber-card:hover::after {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+
+@keyframes cyber-beacon {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.cyber-beacon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+}
+
+.cyber-beacon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: cyber-beacon 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes cyber-scan {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  12%,
+  88% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(420px);
+    opacity: 0;
+  }
+}
+
+.cyber-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--accent) 60%, transparent) 25%,
+    var(--accent) 50%,
+    color-mix(in srgb, var(--accent) 60%, transparent) 75%,
+    transparent 100%
+  );
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 70%, transparent);
+  pointer-events: none;
+  animation: cyber-scan 4.8s linear infinite;
+}
+
+@keyframes cyber-radar-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cyber-radar-sweep {
+  animation: cyber-radar-spin 6.5s linear infinite;
+  transform-origin: center;
+}
+
+@keyframes cyber-ping-ring {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+}
+
+.cyber-ping-ring {
+  animation: cyber-ping-ring 3s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  transform-origin: center;
+}
+
+@keyframes cyber-ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.cyber-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: cyber-ticker 30s linear infinite;
+}
+
+.cyber-marquee:hover .cyber-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes cyber-row-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.cyber-row-in {
+  animation: cyber-row-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cyber-glow-border {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent),
+      0 14px 36px -20px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent),
+      0 18px 42px -18px color-mix(in srgb, var(--accent) 65%, transparent);
+  }
+}
+
+.cyber-featured-glow {
+  animation: cyber-glow-border 4s ease-in-out infinite;
+}
+
+.cyber-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cyber-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cyber-beacon::after,
+  .cyber-scanline,
+  .cyber-radar-sweep,
+  .cyber-ping-ring,
+  .cyber-marquee-track,
+  .cyber-row-in,
+  .cyber-featured-glow {
+    animation: none !important;
+  }
+
+  .cyber-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .cyber-card {
+    transition: none !important;
+  }
+}

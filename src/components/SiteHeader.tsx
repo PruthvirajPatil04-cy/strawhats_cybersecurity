@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Shield } from "lucide-react";
 import { getCurrentUserContext } from "@/lib/auth";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
@@ -6,13 +7,23 @@ export async function SiteHeader() {
   const ctx = await getCurrentUserContext();
 
   return (
-    <header className="wrap w-full flex flex-wrap items-center justify-between gap-4 py-5">
-      <Link
-        href="/"
-        className="font-display font-extrabold text-[20px] sm:text-[22px] tracking-[-0.02em] no-underline text-[var(--ink)]"
-      >
-        Strawhats <span className="text-[var(--accent)]">Cyber Security</span>
-      </Link>
+    <header className="border-b border-[var(--line)] bg-[var(--bg)]/85 backdrop-blur-md sticky top-0 z-40">
+      <div className="wrap w-full flex flex-wrap items-center justify-between gap-4 py-4">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2.5 font-display font-extrabold text-[19px] sm:text-[21px] tracking-[-0.02em] no-underline text-[var(--ink)] group"
+        >
+          <span className="relative w-8 h-8 rounded-lg border-[1.5px] border-[var(--accent)]/50 bg-[var(--accent)]/10 flex items-center justify-center text-[var(--accent)] transition-transform group-hover:scale-105">
+            <Shield className="w-4 h-4" />
+            <span
+              aria-hidden="true"
+              className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[var(--pass)] border-2 border-[var(--bg)]"
+            />
+          </span>
+          <span>
+            Strawhats <span className="text-[var(--accent)]">Cyber Security</span>
+          </span>
+        </Link>
 
       <nav
         aria-label="Primary navigation"
@@ -65,6 +76,7 @@ export async function SiteHeader() {
           </Link>
         )}
       </nav>
+      </div>
     </header>
   );
 }
