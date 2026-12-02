@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentUserContext } from "@/lib/auth";
 import { getServiceRoleKey } from "@/lib/env.server";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
-import { isValidRequestStatus } from "@/lib/validation";
+import { isValidRequestStatus, isValidUuid } from "@/lib/validation";
 
 export async function GET(
   _request: NextRequest,
@@ -17,6 +17,12 @@ export async function GET(
   }
 
   const { id } = await context.params;
+  if (!isValidUuid(id)) {
+    return NextResponse.json({ error: "Request not found." }, { status: 404 });
+  }
+  if (!isValidUuid(id)) {
+    return NextResponse.json({ error: "Request not found." }, { status: 404 });
+  }
   const db = getServiceRoleKey() ? createAdminClient() : await createClient();
 
   const [{ data: reqRow, error: reqErr }, { data: messages }, { data: attachments }] =
@@ -64,6 +70,9 @@ export async function PATCH(
   }
 
   const { id } = await context.params;
+  if (!isValidUuid(id)) {
+    return NextResponse.json({ error: "Request not found." }, { status: 404 });
+  }
 
   let body: Record<string, unknown>;
   try {

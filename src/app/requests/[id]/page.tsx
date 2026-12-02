@@ -8,6 +8,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getCurrentUserContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { isValidUuid } from "@/lib/validation";
 import {
   REQUEST_CLIENT_COLUMNS,
   type AttachmentRow,
@@ -28,6 +29,9 @@ export default async function RequestDetailPage({
   }
 
   const { id } = await params;
+  if (!isValidUuid(id)) {
+    notFound();
+  }
   const supabase = await createClient();
 
   const { data: reqRow } = await supabase
@@ -81,7 +85,7 @@ export default async function RequestDetailPage({
           <RealtimeChat
             initialMessages={(messagesData ?? []) as MessageRow[]}
             currentUserId={ctx.user.id}
-            currentRole="client"
+            currentRole={ctx.role}
             clientId={request.client_id}
             requestId={request.id}
             emptyPrompt="Ask anything about this test, share test login details, or tell us when a fix is ready to re-test."
@@ -90,7 +94,7 @@ export default async function RequestDetailPage({
           <RequestAttachments
             requestId={request.id}
             initialAttachments={(attachmentsData ?? []) as AttachmentRow[]}
-            currentRole="client"
+            currentRole={ctx.role}
           />
         </div>
       </main>

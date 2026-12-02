@@ -1,9 +1,18 @@
 import { describe, expect, it } from "vitest";
+import {
+  hasVerifiedUserEmail,
+  isVerifiedConfiguredAdmin,
+  resolveEffectiveRole,
+} from "@/lib/admin-policy";
 import { checkSlidingWindow } from "@/lib/rate-limit";
 import {
   escapeHtml,
+  getSafeNextPath,
+  isAdminRoutePath,
+  isSafeAttachmentPathForRequest,
   isValidRequestStatus,
   isValidTestType,
+  isValidUuid,
   sanitizeFileName,
   sanitizeMessageBody,
   validateAttachmentMeta,
@@ -131,5 +140,128 @@ describe("business fields validation", () => {
     expect(isValidTestType("port_scan")).toBe(false);
     expect(isValidRequestStatus("report_ready")).toBe(true);
     expect(isValidRequestStatus("hacked")).toBe(false);
+  });
+});
+
+describe("admin role resolution & unverified email defense", () => {
+  const adminEmail = "owner@strawhatscyber.in";
+
+  it("blocks admin elevation when OAuth email matching ADMIN_EMAIL is unverified", () => {
+    const unverifiedUser = {
+      id: "11111111-1111-1111-1111-111111111111",
+      email: adminEmail,
+      email_confirmed_at: null,
+    };
+    expect(hasVerifiedUserEmail(unverifiedUser)).toBe(false);
+    expect(isVerifiedConfiguredAdmin(unverifiedUser, adminEmail)).toBe(false);
+    expect(
+      resolveEffectiveRole({
+        user: unverifiedUser,
+        configuredAdminEmail: adminEmail,
+        hasAdminRow: true,
+      })
+    ).toBe("client");
+
+    const metadataUnverified = {
+      id: "11111111-1111-1111-1111-111111111111",
+      email: adminEmail,
+      email_confirmed_at: "2026-01-01T00:00:00Z",
+      user_metadata: { email_verified: false },
+    };
+    expect(
+      resolveEffectiveRole({
+        user: metadataUnverified,
+        configuredAdminEmail: adminEmail,
+        hasAdminRow: false,
+      })
+    ).toBe("client");
+  });
+
+  it("ignores stale admins table rows when ADMIN_EMAIL is configured to another email", () => {
+    const staleOldAdmin = {
+      id: "22222222-2222-2222-2222-222222222222",
+      email: "old-admin@example.com",
+      email_confirmed_at: "2026-01-01T00:00:00Z",
+    };
+    expect(
+      resolveEffectiveRole({
+        user: staleOldAdmin,
+        configuredAdminEmail: adminEmail,
+        hasAdminRow: true,
+      })
+    ).toBe("client");
+  });
+
+  it("grants admin only to a verified user matching ADMIN_EMAIL", () => {
+    const verifiedAdmin = {
+      id: "33333333-3333-3333-3333-333333333333",
+      email: "Owner@StrawhatsCyber.IN",
+      email_confirmed_at: "2026-01-01T00:00:00Z",
+    };
+    expect(
+      resolveEffectiveRole({
+        user: verifiedAdmin,
+        configuredAdminEmail: adminEmail,
+        hasAdminRow: false,
+      })
+    ).toBe("admin");
+  });
+});
+
+describe("OAuth open-redirect & attachment path isolation", () => {
+  it("rejects protocol-relative, backslash, and control-character open redirects", () => {
+    expect(getSafeNextPath("/dashboard")).toBe("/dashboard");
+    expect(getSafeNextPath("/requests/new?step=1")).toBe("/requests/new?step=1");
+    expect(getSafeNextPath("//evil.com")).toBeNull();
+    expect(getSafeNextPath("/\\evil.com")).toBeNull();
+    expect(getSafeNextPath("/\t/evil.com")).toBeNull();
+    expect(getSafeNextPath("https://evil.com")).toBeNull();
+    expect(getSafeNextPath(" /dashboard")).toBeNull();
+
+    expect(isAdminRoutePath("/admin")).toBe(true);
+    expect(isAdminRoutePath("/admin/settings?x=1")).toBe(true);
+    expect(isAdminRoutePath("/dashboard")).toBe(false);
+  });
+
+  it("enforces strict tenant/request prefix for attachment storage paths", () => {
+    const clientA = "11111111-1111-1111-1111-111111111111";
+    const clientB = "22222222-2222-2222-2222-222222222222";
+    const reqA = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
+    const reqB = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb";
+
+    expect(
+      isSafeAttachmentPathForRequest({
+        filePath: `${clientA}/${reqA}/1234-screenshot.png`,
+        clientId: clientA,
+        requestId: reqA,
+      })
+    ).toBe(true);
+
+    // Cross-client IDOR attempt pointing at victim folder
+    expect(
+      isSafeAttachmentPathForRequest({
+        filePath: `${clientB}/${reqB}/secret-report.pdf`,
+        clientId: clientA,
+        requestId: reqA,
+      })
+    ).toBe(false);
+
+    // Traversal / nested segment / invalid UUID
+    expect(
+      isSafeAttachmentPathForRequest({
+        filePath: `${clientA}/${reqA}/../../${clientB}/${reqB}/secret.pdf`,
+        clientId: clientA,
+        requestId: reqA,
+      })
+    ).toBe(false);
+    expect(
+      isSafeAttachmentPathForRequest({
+        filePath: `${clientA}/${reqA}/sub/file.pdf`,
+        clientId: clientA,
+        requestId: reqA,
+      })
+    ).toBe(false);
+    expect(isValidUuid(clientA)).toBe(true);
+    expect(isValidUuid("not-a-uuid")).toBe(false);
   });
 });

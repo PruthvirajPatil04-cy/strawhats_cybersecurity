@@ -2,12 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { syncUserProfileAndRole } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
-
-function getSafeNextPath(raw: string | null): string | null {
-  if (!raw) return null;
-  if (!raw.startsWith("/") || raw.startsWith("//")) return null;
-  return raw;
-}
+import { getSafeNextPath, isAdminRoutePath } from "@/lib/validation";
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
@@ -32,7 +27,7 @@ export async function GET(request: NextRequest) {
   const role = await syncUserProfileAndRole(data.user);
 
   const destination =
-    nextParam && (role === "admin" || !nextParam.startsWith("/admin"))
+    nextParam && (role === "admin" || !isAdminRoutePath(nextParam))
       ? nextParam
       : role === "admin"
         ? "/admin"

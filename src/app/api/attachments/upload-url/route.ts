@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import { getCurrentUserContext } from "@/lib/auth";
 import { getServiceRoleKey } from "@/lib/env.server";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
-import { validateAttachmentMeta } from "@/lib/validation";
+import { isValidUuid, validateAttachmentMeta } from "@/lib/validation";
 
 export async function POST(request: NextRequest) {
   const ctx = await getCurrentUserContext();
@@ -24,8 +24,8 @@ export async function POST(request: NextRequest) {
   const sizeBytes = Number(body.sizeBytes ?? 0);
   const requestedIsReport = body.isReport === true;
 
-  if (!requestId) {
-    return NextResponse.json({ error: "requestId is required." }, { status: 400 });
+  if (!isValidUuid(requestId)) {
+    return NextResponse.json({ error: "Valid requestId is required." }, { status: 400 });
   }
 
   const metaCheck = validateAttachmentMeta({ fileName, mimeType, sizeBytes });

@@ -26,8 +26,8 @@ export function RequestDetailLive({
         {
           event: "UPDATE",
           schema: "public",
-          table: "requests",
-          filter: `id=eq.${initialRequest.id}`,
+          table: "request_live_updates",
+          filter: `request_id=eq.${initialRequest.id}`,
         },
         (payload: { new: { status?: RequestStatus } }) => {
           if (payload.new?.status) {

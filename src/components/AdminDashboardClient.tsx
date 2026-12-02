@@ -167,27 +167,36 @@ export function AdminDashboardClient({
       .channel("admin-realtime-feed")
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "requests" },
-        async (payload: { new: AdminRequestRow }) => {
-          const incoming = payload.new;
-          let fullRow: AdminRequestRow = {
-            ...incoming,
-            unread_client_messages: 0,
+        { event: "INSERT", schema: "public", table: "request_live_updates" },
+        async (payload: {
+          new: {
+            request_id: string;
+            client_id: string;
+            business_name: string;
+            test_type: TestType;
+            status: RequestStatus;
+            created_at: string;
+            updated_at: string;
           };
+        }) => {
+          const incoming = payload.new;
+          let fullRow: AdminRequestRow | null = null;
 
           try {
-            const res = await fetch(`/api/admin/requests/${incoming.id}`);
+            const res = await fetch(`/api/admin/requests/${incoming.request_id}`);
             if (res.ok) {
               const detail = (await res.json()) as { request: AdminRequestRow };
               fullRow = { ...detail.request, unread_client_messages: 0 };
             }
           } catch {
-            // keep basic incoming row
+            // fallback handled below if transient error
           }
 
+          if (!fullRow) return;
+
           setRequests((prev) => {
-            if (prev.some((r) => r.id === fullRow.id)) return prev;
-            return [fullRow, ...prev];
+            if (prev.some((r) => r.id === fullRow!.id)) return prev;
+            return [fullRow!, ...prev];
           });
 
           pushToast({
@@ -199,11 +208,21 @@ export function AdminDashboardClient({
       )
       .on(
         "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "requests" },
-        (payload: { new: AdminRequestRow }) => {
+        { event: "UPDATE", schema: "public", table: "request_live_updates" },
+        (payload: {
+          new: {
+            request_id: string;
+            status: RequestStatus;
+            updated_at: string;
+          };
+        }) => {
           const updated = payload.new;
           setRequests((prev) =>
-            prev.map((r) => (r.id === updated.id ? { ...r, ...updated } : r))
+            prev.map((r) =>
+              r.id === updated.request_id
+                ? { ...r, status: updated.status, updated_at: updated.updated_at }
+                : r
+            )
           );
         }
       )

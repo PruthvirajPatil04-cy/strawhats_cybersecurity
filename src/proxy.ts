@@ -1,7 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  isVerifiedConfiguredAdmin,
+  resolveEffectiveRole,
+} from "@/lib/admin-policy";
 import { isSupabaseConfigured } from "@/lib/env";
-import { isConfiguredAdminEmail } from "@/lib/env.server";
+import { getAdminEmail } from "@/lib/env.server";
 
 const CLIENT_PROTECTED_PREFIXES = ["/dashboard", "/requests", "/chat"];
 const ADMIN_PROTECTED_PREFIXES = ["/admin"];
@@ -77,14 +81,24 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(loginUrl);
     }
 
-    let isAdmin = isConfiguredAdminEmail(user.email);
-    if (!isAdmin) {
+    const configuredAdminEmail = getAdminEmail();
+    let isAdmin = false;
+
+    if (configuredAdminEmail) {
+      isAdmin = isVerifiedConfiguredAdmin(user, configuredAdminEmail);
+    } else {
       const { data: adminRow } = await supabase
         .from("admins")
         .select("user_id")
         .eq("user_id", user.id)
         .maybeSingle();
-      isAdmin = Boolean(adminRow);
+
+      isAdmin =
+        resolveEffectiveRole({
+          user,
+          configuredAdminEmail: null,
+          hasAdminRow: Boolean(adminRow),
+        }) === "admin";
     }
 
     if (!isAdmin) {

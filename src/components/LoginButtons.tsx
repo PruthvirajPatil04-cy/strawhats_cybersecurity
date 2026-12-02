@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { getSafeNextPath } from "@/lib/validation";
 
 type Provider = "google" | "github" | "facebook";
 
@@ -24,8 +25,9 @@ export function LoginButtons({
       const supabase = createClient();
       const origin = window.location.origin;
       const callbackUrl = new URL("/auth/callback", origin);
-      if (nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//")) {
-        callbackUrl.searchParams.set("next", nextPath);
+      const safeNext = getSafeNextPath(nextPath);
+      if (safeNext) {
+        callbackUrl.searchParams.set("next", safeNext);
       }
 
       const { error: oauthError } = await supabase.auth.signInWithOAuth({

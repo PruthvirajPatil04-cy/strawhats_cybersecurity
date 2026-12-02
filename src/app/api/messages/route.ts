@@ -4,7 +4,7 @@ import { getServiceRoleKey } from "@/lib/env.server";
 import { notifyAdminByEmail } from "@/lib/notify";
 import { checkMemoryRateLimit } from "@/lib/rate-limit";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
-import { sanitizeMessageBody } from "@/lib/validation";
+import { isValidUuid, sanitizeMessageBody } from "@/lib/validation";
 import { RATE_LIMITS } from "@/types/database";
 
 export async function POST(request: NextRequest) {
@@ -30,6 +30,10 @@ export async function POST(request: NextRequest) {
       ? payload.requestId.trim()
       : null;
 
+  if (requestId && !isValidUuid(requestId)) {
+    return NextResponse.json({ error: "Invalid requestId." }, { status: 400 });
+  }
+
   const supabase = await createClient();
 
   if (ctx.role === "admin") {
@@ -53,9 +57,9 @@ export async function POST(request: NextRequest) {
       targetClientId = reqRow.client_id;
     }
 
-    if (!targetClientId) {
+    if (!targetClientId || !isValidUuid(targetClientId)) {
       return NextResponse.json(
-        { error: "Target clientId is required for general chat." },
+        { error: "Valid target clientId is required for general chat." },
         { status: 400 }
       );
     }
@@ -189,6 +193,10 @@ export async function PATCH(request: NextRequest) {
     typeof payload.requestId === "string" && payload.requestId.trim()
       ? payload.requestId.trim()
       : null;
+
+  if (requestId && !isValidUuid(requestId)) {
+    return NextResponse.json({ error: "Invalid requestId." }, { status: 400 });
+  }
 
   const supabase = await createClient();
 

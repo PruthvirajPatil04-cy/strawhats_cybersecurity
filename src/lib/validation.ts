@@ -229,3 +229,54 @@ export function validateAttachmentMeta(params: {
 
   return { ok: true, safeName: sanitizeFileName(fileName) };
 }
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isValidUuid(value: string | null | undefined): boolean {
+  if (!value) return false;
+  return UUID_PATTERN.test(value.trim());
+}
+
+/**
+ * Restricts post-login `next` redirect targets to safe same-origin relative paths,
+ * rejecting protocol-relative URLs (`//`), backslash tricks (`/\evil.com`), and control characters.
+ */
+export function getSafeNextPath(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  if (/[\x00-\x1f\x7f\\]/.test(raw)) return null;
+  if (raw !== raw.trim()) return null;
+  if (!raw.startsWith("/") || raw.startsWith("//")) return null;
+
+  try {
+    const parsed = new URL(raw, "https://strawhats.invalid");
+    if (parsed.origin !== "https://strawhats.invalid") {
+      return null;
+    }
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return null;
+  }
+}
+
+export function isAdminRoutePath(path: string | null | undefined): boolean {
+  if (!path) return false;
+  const pathname = path.split("?")[0]?.split("#")[0] ?? "";
+  return pathname === "/admin" || pathname.startsWith("/admin/");
+}
+
+export function isSafeAttachmentPathForRequest(params: {
+  filePath: string;
+  clientId: string;
+  requestId: string;
+}): boolean {
+  const { filePath, clientId, requestId } = params;
+  if (!isValidUuid(clientId) || !isValidUuid(requestId)) return false;
+  if (/[\x00-\x1f\x7f\\]/.test(filePath) || filePath.includes("..")) return false;
+
+  const prefix = `${clientId}/${requestId}/`;
+  if (!filePath.startsWith(prefix)) return false;
+
+  const fileSegment = filePath.slice(prefix.length);
+  return fileSegment.length > 0 && !fileSegment.includes("/");
+}

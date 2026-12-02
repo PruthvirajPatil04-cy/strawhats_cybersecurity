@@ -2,7 +2,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentUserContext } from "@/lib/auth";
 import { getServiceRoleKey } from "@/lib/env.server";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
-import { validateAttachmentMeta } from "@/lib/validation";
+import {
+  isSafeAttachmentPathForRequest,
+  isValidUuid,
+  validateAttachmentMeta,
+} from "@/lib/validation";
 
 export async function POST(request: NextRequest) {
   const ctx = await getCurrentUserContext();
@@ -24,9 +28,9 @@ export async function POST(request: NextRequest) {
   const sizeBytes = Number(body.sizeBytes ?? 0);
   const isReport = ctx.role === "admin" && body.isReport === true;
 
-  if (!requestId || !filePath) {
+  if (!isValidUuid(requestId) || !filePath) {
     return NextResponse.json(
-      { error: "requestId and filePath are required." },
+      { error: "Valid requestId and filePath are required." },
       { status: 400 }
     );
   }
@@ -54,8 +58,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Forbidden." }, { status: 403 });
   }
 
-  const expectedPrefix = `${reqRow.client_id}/${reqRow.id}/`;
-  if (!filePath.startsWith(expectedPrefix) || filePath.includes("..")) {
+  if (
+    !isSafeAttachmentPathForRequest({
+      filePath,
+      clientId: reqRow.client_id,
+      requestId: reqRow.id,
+    })
+  ) {
     return NextResponse.json({ error: "Invalid attachment path." }, { status: 400 });
   }
 
