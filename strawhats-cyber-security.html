@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strawhats Cyber Security – We test your website before your customers do</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f5f7fa;--surface:#fff;--ink:#14213d;--muted:#55627a;--line:#d9e0ea;--accent:#2f5bea;--accent-ink:#fff;--pass:#1a8a5f;--fail:#c93c3c;--warn:#b7791f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1626;--surface:#17203a;--ink:#eaf0ff;--muted:#9fb0cf;--line:#2a3658;--accent:#6e90ff;--accent-ink:#0f1626;--pass:#4cd19b;--fail:#ff7b7b;--warn:#f0b35a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1626;--surface:#17203a;--ink:#eaf0ff;--muted:#9fb0cf;--line:#2a3658;--accent:#6e90ff;--accent-ink:#0f1626;--pass:#4cd19b;--fail:#ff7b7b;--warn:#f0b35a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.1;margin:0}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+.logo{font:800 22px "Bricolage Grotesque",sans-serif;text-decoration:none;letter-spacing:-.02em}
+.logo span{color:var(--accent)}
+nav{display:flex;gap:22px;align-items:center;font-size:15px}
+nav a{text-decoration:none;color:var(--muted)}
+nav a:hover{color:var(--ink)}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);padding:13px 22px;border-radius:8px;font-weight:600;text-decoration:none;border:0;font:600 16px "Instrument Sans",sans-serif;cursor:pointer}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center;padding:48px 0 72px}
+.hero h1{font-size:clamp(36px,5.6vw,60px);font-weight:800;letter-spacing:-.03em}
+.hero p{color:var(--muted);font-size:19px;max-width:30em;margin:20px 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.run{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:20px;font-size:15px}
+.run h3{font-size:16px;margin-bottom:4px}
+.run small{color:var(--muted)}
+.run ul{list-style:none;margin:14px 0 0;padding:0}
+.run li{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.tag{flex:none;width:52px;font-weight:600;font-size:13px}
+.p{color:var(--pass)}.f{color:var(--fail)}.w{color:var(--warn)}
+.run .sum{margin-top:12px;padding-top:12px;border-top:1.5px solid var(--ink);font-weight:600}
+section{padding:64px 0;border-top:1px solid var(--line)}
+section h2{font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-.02em;margin-bottom:12px}
+.lead{color:var(--muted);max-width:36em;margin:0 0 32px}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.who div{padding:16px 0;border-top:2px solid var(--ink)}
+.who h3{font-size:18px;margin-bottom:6px}
+.who p{margin:0;color:var(--muted);font-size:15px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.plan{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:26px}
+.plan.hot{border-color:var(--accent);border-width:2px}
+.plan h3{font-size:22px}
+.price{font:800 34px "Bricolage Grotesque",sans-serif;margin:10px 0 2px}
+.price small{font:400 15px "Instrument Sans",sans-serif;color:var(--muted)}
+.plan ul{padding-left:18px;margin:16px 0 0;color:var(--muted);font-size:15.5px}
+.plan li{margin:6px 0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:22px}
+.steps li{counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700;margin-bottom:12px}
+.steps h3{font-size:19px;margin-bottom:6px}
+.steps p{margin:0;color:var(--muted);font-size:15.5px}
+.issue{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:24px;max-width:640px}
+.issue .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.pill{background:var(--fail);color:#fff;border-radius:99px;padding:2px 12px;font-size:13px;font-weight:600}
+.issue dl{margin:12px 0 0;display:grid;grid-template-columns:110px 1fr;gap:8px 14px;font-size:15.5px}
+.issue dt{color:var(--muted)}.issue dd{margin:0}
+form{display:grid;gap:14px;max-width:560px}
+label{font-weight:600;font-size:15px;display:grid;gap:6px}
+input,select,textarea{font:400 16px "Instrument Sans",sans-serif;padding:12px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:100%}
+footer{padding:36px 0 48px;border-top:1px solid var(--line);color:var(--muted);font-size:14.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+@media (max-width:760px){.hero{grid-template-columns:1fr;padding-top:24px}nav a.l{display:none}.logo{font-size:18px}.issue dl{grid-template-columns:1fr;gap:2px}.issue dd{margin-bottom:8px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="#top">Strawhats <span>Cyber Security</span></a>
+  <nav><a class="l" href="#who">Who we help</a><a class="l" href="#plans">Pricing</a><a class="l" href="#how">How it works</a><a class="btn" href="#contact">Get a free check</a></nav>
+</header>
+
+<main id="top">
+<div class="hero">
+  <div>
+    <h1>We test your website before your customers find the problems.</h1>
+    <p>Broken checkout, a booking form that never sends, a page that crawls on mobile data. We find these issues, explain them in plain language, and help you get them fixed.</p>
+    <div class="cta"><a class="btn" href="#contact">Get a free check</a><a class="btn alt" href="#plans">See pricing</a></div>
+  </div>
+  <div class="run" aria-label="Example test run">
+    <h3>Test run: online clothing shop</h3>
+    <small>Tested on 2 browsers and 3 phones</small>
+    <ul>
+      <li><span class="tag p">Passed</span>Search and product filters</li>
+      <li><span class="tag p">Passed</span>Add to cart</li>
+      <li><span class="tag f">Failed</span>UPI payment returns a blank page on Android</li>
+      <li><span class="tag w">Slow</span>Home page takes 7 seconds on mobile data</li>
+      <li><span class="tag f">Failed</span>Order confirmation email never arrives</li>
+    </ul>
+    <div class="sum">2 failed, 1 slow, 2 passed. Fix list included.</div>
+  </div>
+</div>
+
+<section id="who">
+  <h2>Built for small businesses that sell or take bookings online</h2>
+  <p class="lead">If a customer can’t complete the form, payment or booking, you lose them without ever knowing.</p>
+  <div class="who">
+    <div><h3>Online shops</h3><p>Cart, checkout, UPI, card and COD payments, mobile product pages.</p></div>
+    <div><h3>Clinics</h3><p>Appointment forms, confirmation messages, map and call buttons.</p></div>
+    <div><h3>Restaurants and cloud kitchens</h3><p>Online menu, ordering, table booking, WhatsApp order buttons.</p></div>
+    <div><h3>Coaching classes</h3><p>Enquiry and registration forms, fee payment, student logins.</p></div>
+    <div><h3>Salons and local services</h3><p>Booking forms, galleries, contact buttons, Google profile links.</p></div>
+  </div>
+</section>
+
+<section id="plans">
+  <h2>Simple pricing</h2>
+  <p class="lead">Every plan ends with a written report you can hand straight to your developer. Prices shown are examples.</p>
+  <div class="plans">
+    <div class="plan"><h3>Basic audit</h3><div class="price">₹4,999 <small>one time</small></div>
+      <ul><li>One key flow tested (checkout, booking or enquiry)</li><li>2 browsers and 1 phone</li><li>Report with screenshots and severity</li></ul></div>
+    <div class="plan hot"><h3>Standard audit</h3><div class="price">₹12,999 <small>one time</small></div>
+      <ul><li>Everything in Basic</li><li>Mobile, tablet and desktop coverage</li><li>Speed, SEO basics and accessibility checks</li><li>Plain-language fix suggestions</li><li>One free re-test after fixes</li></ul></div>
+    <div class="plan"><h3>Monthly monitoring</h3><div class="price">₹3,999 <small>per month</small></div>
+      <ul><li>Re-test every month and after site updates</li><li>Priority issue alerts</li><li>Fix coordination with a trusted developer</li></ul></div>
+  </div>
+</section>
+
+<section id="how">
+  <h2>How it works</h2>
+  <p class="lead">You stay in control, and nothing is tested without your written permission.</p>
+  <ol class="steps">
+    <li><h3>Tell us your site</h3><p>Share your website and the flow that matters most to you.</p></li>
+    <li><h3>We test it like a customer</h3><p>Real phones, real browsers, real payments and forms.</p></li>
+    <li><h3>You get a clear report</h3><p>Each problem has steps, a screenshot and a suggested fix.</p></li>
+    <li><h3>We help fix and re-test</h3><p>We coordinate the fix, then check that it works.</p></li>
+  </ol>
+</section>
+
+<section id="report">
+  <h2>What a finding looks like</h2>
+  <p class="lead">No jargon. Every issue is written so you can forward it as is.</p>
+  <div class="issue">
+    <div class="row"><span class="pill">Critical</span><strong>Payment page is blank after choosing UPI</strong></div>
+    <dl>
+      <dt>Steps</dt><dd>Add any item, go to checkout, choose UPI on Android Chrome.</dd>
+      <dt>Expected</dt><dd>UPI app opens and the order completes.</dd>
+      <dt>Actual</dt><dd>Blank white page. The order is not placed.</dd>
+      <dt>Suggested fix</dt><dd>Check the payment gateway’s mobile redirect setting.</dd>
+    </dl>
+  </div>
+</section>
+
+<section id="contact">
+  <h2>Get a free check of one flow</h2>
+  <p class="lead">Tell us your website and we’ll test one flow, such as your booking form or checkout, and send you what we find.</p>
+  <form id="f">
+    <label>Your name<input name="n" required autocomplete="name"></label>
+    <label>Business and website address<input name="w" required placeholder="Your shop name, www.example.com"></label>
+    <label>What should we test?
+      <select name="t"><option>Checkout or payment</option><option>Booking or appointment form</option><option>Enquiry or registration form</option><option>Overall website check</option></select></label>
+    <label>Phone or WhatsApp number<input name="p" type="tel" autocomplete="tel"></label>
+    <button class="btn" type="submit">Send request</button>
+  </form>
+</section>
+</main>
+
+<footer><span>© 2026 Strawhats Cyber Security. Website testing for small businesses.</span><span>hello@yourcompany.com</span></footer>
+</div>
+<script>
+document.getElementById('f').addEventListener('submit',function(e){
+  e.preventDefault();
+  var d=new FormData(e.target);
+  var body='Name: '+d.get('n')+'\nWebsite: '+d.get('w')+'\nTest: '+d.get('t')+'\nPhone: '+d.get('p');
+  location.href='mailto:hello@yourcompany.com?subject='+encodeURIComponent('Free check request')+'&body='+encodeURIComponent(body);
+});
+</script>
+</body>
+</html>
